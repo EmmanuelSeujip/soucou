@@ -9,9 +9,9 @@ const Layout = () => {
 
   return (
 
-    <section>
+    <section className="flex h-screen w-screen flex-nowrap">
       <Aside/>
-      <main className="">
+      <main className="p-10">
         <Header title={title} secondTitle={secondTitle}/>
         <div>
           <Outlet/>
