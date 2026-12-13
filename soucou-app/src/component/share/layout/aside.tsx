@@ -7,7 +7,6 @@ interface AsideRoute {
   name: string;
   description: string;
   link: string;
-  /** Couleur de l'intercalaire */
   color: string;
 }
 
@@ -18,24 +17,11 @@ const routes: AsideRoute[] = [
 ];
 
 // Réglure Seyès des cahiers : interlignes fins, ligne forte tous les 32px
-const seyes = {
-  backgroundColor: "#fdfdfb",
-  backgroundImage: [
-    "repeating-linear-gradient(to bottom, transparent 0 31px, #b9c4ee 31px 32px)",
-    "repeating-linear-gradient(to bottom, transparent 0 7px, #e6eaf8 7px 8px)",
-    "repeating-linear-gradient(to right, transparent 0 31px, #e0e5f7 31px 32px)",
-  ].join(","),
-};
-
 const Aside = () => (
   <aside
-    style={seyes}
-    className="relative hidden w-72 shrink-0 flex-col border-r-2 border-[#1f2a6b] py-8 text-[#1f2a6b] lg:flex"
-  >
-    {/* Marge rouge */}
-    <div aria-hidden="true" className="absolute inset-y-0 left-8 w-0.5 bg-[#e4575b]" />
 
-    {/* Étiquette de cahier */}
+    className="relative hidden w-72 shrink-0 flex-col border-r-2 border-[#e4575b] py-8 text-[#1f2a6b] md:flex"
+  >
     <div className="relative ml-12 mr-5 -rotate-2 border-2 border-[#1f2a6b] bg-white p-1 shadow-[4px_4px_0_#1f2a6b]">
       <div className="flex items-center gap-3 border border-[#1f2a6b] px-3 py-2">
         <img src={logo} alt="" className="size-11 rounded-full object-cover" />
