@@ -1,8 +1,24 @@
 import {JSX} from "react";
 import * as React from "react";
 
-type BasicButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
-const FullButton = ({ className = "", children, ...props }: BasicButtonProps): JSX.Element => {
+
+type FullButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
+
+/**
+ * A button component used throughout the application.
+ * Renders a violet pill-shaped button without a border and a subtle lift hover effect.
+ *
+ * @param {FullButtonProps} props - The component props.
+ * @param {string} [props.className] - Additional Tailwind or CSS classes to merge with default styles.
+ * @param {React.ReactNode} [props.children] - The content displayed inside the button.
+ * @returns {JSX.Element} The rendered button element.
+ *
+ * @example
+ * <FullButton onClick={handleClick} className="mt-4">
+ *   Click me
+ * </FullButton>
+ */
+const FullButton = ({ className = "", children, ...props }: FullButtonProps): JSX.Element => {
   return (
     <button
       {...props}

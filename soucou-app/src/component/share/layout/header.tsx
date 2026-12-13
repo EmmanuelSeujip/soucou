@@ -10,7 +10,7 @@ type HeaderProps = {
 const Header = ({ title, secondTitle }: HeaderProps) => {
   return(<header className="pb-2 border-b border-violet-500 h-24 px-8 flex items-center justify-between">
     <div>
-      <h1 className="text-2xl font-bold text-violet-950 ">{title}</h1>
+      <h1 className="text-3xl font-bold text-violet-950 ">{title}</h1>
       <h3 className="text-sm bg-white w-fit font-light text-zinc-600">{secondTitle}</h3>
     </div>
     <div className="flex items-center gap-2">
