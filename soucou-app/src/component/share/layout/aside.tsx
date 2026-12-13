@@ -16,7 +16,6 @@ const routes: AsideRoute[] = [
   { name: "Progress", description: "Suis tes progrès", link: "progress", color: "#ffb3b3" },
 ];
 
-// Réglure Seyès des cahiers : interlignes fins, ligne forte tous les 32px
 const Aside = () => (
   <aside
 
@@ -31,8 +30,6 @@ const Aside = () => (
         </div>
       </div>
     </div>
-
-    {/* Intercalaires */}
     <nav aria-label="Navigation principale" className="relative mt-12 flex flex-col gap-3">
       {routes.map((route) => (
         <NavLink

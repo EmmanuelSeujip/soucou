@@ -3,6 +3,7 @@ import Header from "./header.tsx";
 import Aside from "./aside.tsx";
 import {Outlet} from "react-router";
 
+//Seyès ruling for notebooks: narrow line spacing, thick line every 32px
 const seyes = {
   backgroundColor: "#fdfdfb",
   backgroundImage: [
@@ -20,7 +21,7 @@ const Layout = () => {
 
     <section className="flex h-screen w-screen flex-nowrap" style={seyes}>
       <Aside/>
-      <main className="p-10">
+      <main className="flex-1">
         <Header title={title} secondTitle={secondTitle}/>
         <div>
           <Outlet/>
