@@ -1,0 +1,46 @@
+# Environnements virtuels & gestionnaires (venv, uv, poetry)
+.venv/
+venv/
+.uv/
+
+# Bytecode et caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Secrets et configuration (Pydantic Settings)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Base de données locale et migrations temporaires
+*.sqlite3
+*.db
+
+# Caches d'outils (Tests, Linters, Type-checkers)
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Conteneurisation et volumes locaux
+.docker/
+docker-compose.override.yml
+
+# Fichiers temporaires, uploads locaux et logs
+logs/
+*.log
+uploads/
+tmp/
+
+# IDE & Système
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+/.venv/
