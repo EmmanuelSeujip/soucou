@@ -1,44 +1,188 @@
+import { useLayoutEffect, useMemo, useRef, type ChangeEvent, type SyntheticEvent } from "react";
 import FullButton from "../share/ui/button/full-button.tsx";
-import * as React from "react";
+import WriteButton from "../share/ui/button/WriteButton.tsx";
 import Text from "../share/ui/basic/Text.tsx";
+import expressionStore from "../../store/expression-store.tsx";
+import renderMathToHtml from "../../utils/render-math-to-html.ts";
 
 type ExpressionViewProps = {
   indication: string;
-  children:React.ReactNode
-}
-const ExpressionView = ({indication,children}:ExpressionViewProps) => {
-  const onChange=()=>{}
-  return (<section className="flex flex-col gap-2 rounded border border-violet-400 shadow shadow-violet-200 p-2">
-    <div className="flex justify-between items-center ">
-      <Text>Expression</Text>
-      <div className="px-2 py-1 text-violet-700 font-semibold bg-violet-200 rounded-full text-xs">{indication} </div>
-    </div>
-    <div className="text-3xl my-4">
-      {children}
-    </div>
-    <div className="flex items-center justify-end gap-4">
-      <label
-        className="border border-violet-600 rounded-full px-4 py-2 inline-flex items-center gap-2 bg-white cursor-pointer hover:bg-violet-50 hover:shadow-md hover:shadow-violet-200 hover:-translate-y-0.75 transition duration-300 ease-in-out">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-             className="w-5 h-5 text-violet-600">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/>
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"/>
-        </svg>
-        <span>Photo</span>
+};
 
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={onChange}
-          className="hidden"
-        />
-      </label>
-      <FullButton> Résoudre </FullButton>
-    </div>
-  </section>)
-}
+type KeypadKey = {
+  label: string;
+  insertion: string;
+  display?: string;
+  cursorOffset?: number;
+};
 
-export default ExpressionView
+const keypadRows: KeypadKey[][] = [
+  [
+    { label: "7", insertion: "7" },
+    { label: "8", insertion: "8" },
+    { label: "9", insertion: "9" },
+    { label: "sin", display: "sin(x)", insertion: "sin()", cursorOffset: 4 },
+    { label: "cos", display: "cos(x)", insertion: "cos()", cursorOffset: 4 },
+    { label: "tan", display: "tan(x)", insertion: "tan()", cursorOffset: 4 },
+  ],
+  [
+    { label: "4", insertion: "4" },
+    { label: "5", insertion: "5" },
+    { label: "6", insertion: "6" },
+    { label: "exp", display: "exp(x)", insertion: "exp()", cursorOffset: 4 },
+    { label: "ln", display: "ln(x)", insertion: "ln()", cursorOffset: 3 },
+    { label: "x²", display: "x^2", insertion: "^()", cursorOffset: 2 },
+  ],
+  [
+    { label: "1", insertion: "1" },
+    { label: "2", insertion: "2" },
+    { label: "3", insertion: "3" },
+    { label: "+", insertion: "+" },
+    { label: "−", insertion: "-" },
+    { label: "×", display: "1*2", insertion: "*" },
+  ],
+  [
+    { label: "0", insertion: "0" },
+    { label: ".", insertion: "." },
+    { label: "x", insertion: "x" },
+    { label: "÷", display: "1/2", insertion: "/" },
+    { label: "(", insertion: "(" },
+    { label: ")", insertion: ")" },
+  ],
+  [
+    { label: "Fraction", display: "1/2", insertion: "()/()", cursorOffset: 1 },
+  ],
+];
+
+const ExpressionView = ({ indication }: ExpressionViewProps) => {
+  const expression = expressionStore((state) => state.expression);
+  const setExpression = expressionStore((state) => state.setExpression);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const selectionRef = useRef({ start: expression.length, end: expression.length });
+  const pendingCaretRef = useRef<number | null>(null);
+  const html = useMemo(() => renderMathToHtml(expression), [expression]);
+
+  useLayoutEffect(() => {
+    const caret = pendingCaretRef.current;
+    const textarea = textareaRef.current;
+    if (caret === null || !textarea) return;
+
+    textarea.focus();
+    textarea.setSelectionRange(caret, caret);
+    selectionRef.current = { start: caret, end: caret };
+    pendingCaretRef.current = null;
+  }, [expression]);
+
+  const insertText = (text: string, cursorOffset = text.length) => {
+    const { start, end } = selectionRef.current;
+    const nextExpression = `${expression.slice(0, start)}${text}${expression.slice(end)}`;
+    const caret = start + cursorOffset;
+
+    selectionRef.current = { start: caret, end: caret };
+    pendingCaretRef.current = caret;
+    setExpression(nextExpression);
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    selectionRef.current = { start: selectionStart, end: selectionEnd };
+    setExpression(value);
+  };
+
+  const handleSelectionChange = (event: SyntheticEvent<HTMLTextAreaElement>) => {
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    selectionRef.current = { start: selectionStart, end: selectionEnd };
+  };
+
+  const handleBackspace = () => {
+    const { start, end } = selectionRef.current;
+    if (start === end && start === 0) return;
+
+    const deletionStart = start === end ? start - 1 : start;
+    const nextExpression = `${expression.slice(0, deletionStart)}${expression.slice(end)}`;
+    selectionRef.current = { start: deletionStart, end: deletionStart };
+    pendingCaretRef.current = deletionStart;
+    setExpression(nextExpression);
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded border border-violet-400 p-3 shadow shadow-violet-200">
+      <div className="flex items-center justify-between">
+        <Text>Expression</Text>
+        <div className="rounded-full bg-violet-200 px-2 py-1 text-xs font-semibold text-violet-700">
+          {indication}
+        </div>
+      </div>
+
+      <label className="sr-only" htmlFor="expression-input">Saisir une expression</label>
+      <textarea
+        ref={textareaRef}
+        id="expression-input"
+        aria-label="Saisir une expression"
+        className="min-h-20 w-full resize-y rounded border border-violet-200 bg-white p-3 font-mono text-base outline-violet-600"
+        value={expression}
+        onChange={handleChange}
+        onSelect={handleSelectionChange}
+        onKeyUp={handleSelectionChange}
+        placeholder="Exemple : x^2 + 2x + 1"
+      />
+
+      <div className="min-h-12 overflow-x-auto py-2 text-3xl" aria-live="polite">
+        {html
+          ? <span dangerouslySetInnerHTML={{ __html: html }} />
+          : expression || <span className="text-base text-gray-400">L’expression s’affichera ici.</span>}
+      </div>
+
+      <div className="flex flex-col gap-2" role="group" aria-label="Clavier mathématique">
+        {keypadRows.map((row, rowIndex) => (
+          <div key={rowIndex} className="flex flex-wrap gap-2">
+            {row.map((key) => (
+              <WriteButton
+                key={key.label}
+                expression={key.display ?? key.label}
+                aria-label={key.label === "Fraction" ? "Insérer une fraction" : `Insérer ${key.label}`}
+                className="min-w-11 justify-center !rounded-lg !px-3 !py-2"
+                onClick={() => insertText(key.insertion, key.cursorOffset)}
+              >
+                {key.label}
+              </WriteButton>
+            ))}
+            {rowIndex === keypadRows.length - 1 && (
+              <>
+                <FullButton
+                  type="button"
+                  aria-label="Effacer le caractère précédent"
+                  className="!rounded-lg"
+                  onClick={handleBackspace}
+                >
+                  ⌫
+                </FullButton>
+                <FullButton
+                  type="button"
+                  className="!rounded-lg"
+                  onClick={() => {
+                    selectionRef.current = { start: 0, end: 0 };
+                    pendingCaretRef.current = expression ? 0 : null;
+                    setExpression("");
+                    if (!expression) {
+                      textareaRef.current?.focus();
+                      textareaRef.current?.setSelectionRange(0, 0);
+                    }
+                  }}
+                >
+                  Effacer tout
+                </FullButton>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-end">
+        <FullButton type="button">Résoudre</FullButton>
+      </div>
+    </section>
+  );
+};
+
+export default ExpressionView;
