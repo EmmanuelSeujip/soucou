@@ -1,11 +1,11 @@
-import expressionStore from "../../store/expression-store.tsx";
 import FullButton from "../share/ui/button/full-button.tsx";
+import * as React from "react";
 
 type ExpressionViewProps = {
-  indication:string
+  indication: string;
+  children:React.ReactNode
 }
-const ExpressionView = ({indication}:ExpressionViewProps) => {
-  const expression = expressionStore((state) => state.expression);
+const ExpressionView = ({indication,children}:ExpressionViewProps) => {
   const onChange=()=>{}
   return (<section>
     <div>
@@ -13,7 +13,7 @@ const ExpressionView = ({indication}:ExpressionViewProps) => {
       <div>{indication} </div>
     </div>
     <div>
-      {expression}
+      {children}
     </div>
     <div>
       <label

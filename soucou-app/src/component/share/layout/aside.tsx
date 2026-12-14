@@ -7,7 +7,7 @@ const Aside = () => {
   const routes = routerStore((state) => state.routes);
   const actualRouteIndex = routerStore((state) => state.actualRouteIndex);
   return (
-    <aside className="relative hidden w-72 shrink-0 flex-col border-r-2 border-[#e4575b] py-8 text-[#1f2a6b] md:flex">
+    <aside className="relative hidden w-72 shrink-0 flex-col border-r-2 border-[#e4575b] py-8 text-[#1f2a6b] lg:flex">
       <div className="relative ml-12 mr-5 -rotate-2 border-2 border-[#1f2a6b] bg-white p-1 shadow-[4px_4px_0_#1f2a6b]">
         <div className="flex items-center gap-3 border border-[#1f2a6b] px-3 py-2">
           <img src={logo} alt="" className="size-11 rounded-full object-cover" />
