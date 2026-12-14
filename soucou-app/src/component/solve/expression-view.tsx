@@ -1,5 +1,6 @@
 import FullButton from "../share/ui/button/full-button.tsx";
 import * as React from "react";
+import Text from "../share/ui/basic/Text.tsx";
 
 type ExpressionViewProps = {
   indication: string;
@@ -7,15 +8,15 @@ type ExpressionViewProps = {
 }
 const ExpressionView = ({indication,children}:ExpressionViewProps) => {
   const onChange=()=>{}
-  return (<section>
-    <div>
-      <span>Expression</span>
-      <div>{indication} </div>
+  return (<section className="flex flex-col gap-2 rounded border border-violet-400 shadow shadow-violet-200 p-2">
+    <div className="flex justify-between items-center ">
+      <Text>Expression</Text>
+      <div className="px-2 py-1 text-violet-700 font-semibold bg-violet-200 rounded-full text-xs">{indication} </div>
     </div>
-    <div>
+    <div className="text-3xl my-4">
       {children}
     </div>
-    <div>
+    <div className="flex items-center justify-end gap-4">
       <label
         className="border border-violet-600 rounded-full px-4 py-2 inline-flex items-center gap-2 bg-white cursor-pointer hover:bg-violet-50 hover:shadow-md hover:shadow-violet-200 hover:-translate-y-0.75 transition duration-300 ease-in-out">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
