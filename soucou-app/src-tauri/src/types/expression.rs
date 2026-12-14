@@ -10,6 +10,7 @@ pub trait UnaryFn: Sync {
     fn derivative(&self, u: &Expr) -> Expr;
     fn antiderivative(&self, u: &Expr) -> Expr;
     fn latex(&self, arg: &str) -> String;
+    fn eval_jet(&self, u: Jet) -> Result<Jet, LimitError>;
 }
 #[derive(Clone)]
 pub enum Expr {
