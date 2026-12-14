@@ -1,26 +1,14 @@
 import FullButton from "./full-button.tsx";
 import * as React from "react";
 import {useMemo} from "react";
-import { parse } from "mathjs";
-import katex from "katex";
+import renderMathToHtml from "../../../../utils/render-math-to-html.ts";
 
 type Props = {
   expression?: string;
   className?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 const WriteButton = ({expression="", className = "", ...props }: Props) => {
-  const html = useMemo(() => {
-    try {
-      const latex = parse(expression).toTex();
-
-      return katex.renderToString(latex, {
-        throwOnError: false,
-        displayMode: false,
-      });
-    } catch {
-      return null;
-    }
-  }, [expression]);
+  const html = useMemo(() => renderMathToHtml(expression), [expression]);
 
   if (!html) {
     return <FullButton className={className} {...props}>
