@@ -1,13 +1,20 @@
 from fastapi import FastAPI
+from adaption import Adaption
 
+client = Adaption()
 app = FastAPI()
 
 
-@app.get("/")
+@app.get("/health")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Backend is healthy"}
 
 
-@app.get("/hello/{name}")
-async def say_hello(name: str):
-    return {"message": f"Hello {name}"}
+@app.post("/explain")
+def explain():
+    r = client.responses.create(
+        model="qwen3.5-397b",
+        instructions="",
+        input="Bonjour peut tu te présenter et me dire ce que tu sais faire ?",
+    )
+    return {"explication": r.output_text}
