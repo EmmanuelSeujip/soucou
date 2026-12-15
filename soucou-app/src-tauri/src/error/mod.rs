@@ -1,2 +1,2 @@
-pub(crate) mod math_error;
-mod limit_error;
+pub mod limit_error;
+pub mod math_error;
